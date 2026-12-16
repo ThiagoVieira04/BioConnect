@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <meta name="description" content="BioConnect NFC+QrCode: facilite o acesso dos clientes à sua avaliação no Google com uma placa inteligente NFC + QR Code e BioSite personalizado.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <title>BioConnect NFC+QrCode — Facilite avaliações no Google</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #647084;
+      --navy: #101a30;
+      --navy-light: #1b2945;
+      --blue: #3878f6;
+      --blue-dark: #2462dc;
+      --gold: #f0b968;
+      --paper: #f7f8fb;
+      --white: #fff;
+      --line: #e6e9ef;
+      --shadow: 0 24px 70px rgba(16, 26, 48, .12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--white); line-height: 1.6; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .container { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; color: var(--blue-dark);
+      font-size: .75rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 23px; height: 2px; background: currentColor; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 52px; padding: 0 23px; border: 0; border-radius: 999px;
+      background: var(--blue); color: var(--white); font: inherit; font-weight: 750;
+      box-shadow: 0 10px 24px rgba(56, 120, 246, .22); transition: transform .2s, background .2s, box-shadow .2s;
+    }
+    .button:hover { background: var(--blue-dark); box-shadow: 0 14px 30px rgba(56, 120, 246, .3); transform: translateY(-2px); }
+    .button svg { width: 19px; height: 19px; }
+    .button-outline {
+      min-height: 48px; padding: 0 20px; border: 1px solid rgba(255,255,255,.32);
+      border-radius: 999px; color: var(--white); font-weight: 700;
+    }
+    .button-outline:hover { background: rgba(255,255,255,.1); }
+
+    .topline { background: var(--navy); color: #dce5f5; font-size: .78rem; }
+    .topline-inner { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 34px; }
+    .topline svg { width: 14px; height: 14px; color: var(--gold); }
+    header { position: relative; z-index: 3; background: var(--white); }
+    .nav { min-height: 78px; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 1.05rem; font-weight: 850; letter-spacing: -.04em; }
+    .brand-logo { width: 43px; height: 43px; flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 4px 12px rgba(56,120,246,.35)); }
+    .brand-name { display: flex; flex-direction: column; line-height: 1.05; font-size: 1.04rem; font-weight: 850; letter-spacing: -.035em; }
+    .brand-name small { margin-top: 3px; color: var(--blue); font-size: .58rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .brand-logo .bl-orbit { transform-origin: 24px 24px; animation: bl-spin 11s linear infinite; }
+    .brand-logo .bl-core { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px rgba(79,227,255,.85)); animation: bl-pulse 2.2s ease-in-out infinite; }
+    .brand-logo .bl-wave { opacity: .2; animation: bl-wave 2.2s ease-in-out infinite; }
+    .brand-logo .bl-wave-2 { animation-delay: -.73s; }
+    .brand-logo .bl-wave-3 { animation-delay: -1.46s; }
+    .brand-logo .bl-pixel { animation: bl-blink 1.6s steps(2, jump-none) infinite; }
+    .brand-logo .bl-pixel-2 { animation-delay: -.4s; }
+    .brand-logo .bl-pixel-3 { animation-delay: -.8s; }
+    @keyframes bl-spin { to { transform: rotate(360deg); } }
+    @keyframes bl-pulse { 0%, 100% { transform: scale(.82); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+    @keyframes bl-wave { 0% { opacity: .05; transform: translateX(-2.5px); } 38% { opacity: 1; } 100% { opacity: .05; transform: translateX(1.5px); } }
+    @keyframes bl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+    .nav-links { display: flex; align-items: center; gap: 28px; color: #49556a; font-size: .88rem; font-weight: 650; }
+    .nav-links a:not(.button):hover { color: var(--blue); }
+    .nav .button { min-height: 44px; padding-inline: 19px; font-size: .86rem; }
+
+    .hero {
+      position: relative; overflow: hidden; color: var(--white);
+      background:
+        radial-gradient(ellipse at 74% 44%, rgba(56,120,246,.2), transparent 36%),
+        linear-gradient(112deg, #101a30 0%, #14213b 56%, #111a2b 100%);
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16;
+      background-image: linear-gradient(rgba(255,255,255,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.09) 1px, transparent 1px);
+      background-size: 48px 48px; mask-image: linear-gradient(90deg, transparent 20%, #000 100%);
+    }
+    .hero-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: 48px; min-height: 600px; padding-block: 62px; }
+    .hero-copy { max-width: 580px; }
+    .hero .eyebrow { color: #f2c77f; }
+    h1 { max-width: 620px; margin: 19px 0 18px; font-size: clamp(2.6rem, 5vw, 4.25rem); line-height: 1.06; letter-spacing: -.055em; }
+    h1 em { color: #8db4ff; font-style: normal; }
+    .hero-copy > p { max-width: 530px; margin: 0; color: #c7d0df; font-size: 1.08rem; line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-top: 29px; }
+    .hero-notes { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; color: #d1d9e7; font-size: .8rem; }
+    .hero-notes span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-notes svg { width: 16px; height: 16px; color: #79d4b0; }
+    .hero-visual { position: relative; width: min(100%, 470px); justify-self: end; }
+    .hero-image-wrap { position: relative; display: block; overflow: hidden; aspect-ratio: .88; border: 1px solid rgba(255,255,255,.24); border-radius: 22px; background: #d8c7ae; box-shadow: 0 35px 100px rgba(0,0,0,.4); transform: rotate(1.5deg); }
+    .hero-image-wrap:focus-visible, .gallery-card:focus-visible { outline: 3px solid #8db4ff; outline-offset: 4px; }
+    .hero-image-wrap::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(8,15,28,.62)); }
+    .hero-image-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+    .image-caption { position: absolute; z-index: 1; right: 24px; bottom: 23px; left: 24px; color: #fff; }
+    .image-caption strong { display: block; font-size: 1.06rem; }
+    .image-caption span { color: #e0e5ef; font-size: .82rem; }
+    .floating-chip {
+      position: absolute; z-index: 2; top: 14%; left: -38px; display: flex; align-items: center; gap: 10px;
+      padding: 12px 16px; border: 1px solid rgba(255,255,255,.75); border-radius: 14px;
+      background: rgba(255,255,255,.96); color: var(--ink); box-shadow: var(--shadow); font-size: .78rem; font-weight: 750;
+    }
+    .chip-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; background: #edf3ff; color: var(--blue); }
+    .chip-icon svg { width: 19px; height: 19px; }
+
+    .quick-benefits { position: relative; z-index: 2; margin-top: -1px; border-bottom: 1px solid var(--line); background: var(--white); }
+    .benefit-row { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: 22px; }
+    .benefit { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 5px 16px; }
+    .benefit + .benefit { border-left: 1px solid var(--line); }
+    .benefit-icon { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: var(--blue); background: #edf3ff; }
+    .benefit-icon svg { width: 20px; height: 20px; }
+    .benefit strong { display: block; font-size: .88rem; }
+    .benefit small { display: block; color: var(--muted); font-size: .75rem; }
+
+    .review-section { padding-block: 84px; background: linear-gradient(180deg, #f7f8fb 0%, #fff 100%); }
+    .review-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 58px; }
+    .review-copy h2 { margin: 13px 0 14px; font-size: clamp(2rem, 3.5vw, 2.85rem); }
+    .review-copy > p { margin: 0; color: var(--muted); }
+    .google-highlight { display: flex; align-items: center; gap: 10px; width: fit-content; margin: 18px 0 12px; padding: 8px 12px; border: 1px solid #dfe5ef; border-radius: 999px; background: #fff; color: var(--ink); font-size: .82rem; font-weight: 800; }
+    .google-highlight svg { width: 18px; height: 18px; }
+    .review-reasons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+    .review-reason { min-height: 112px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .review-reason strong { display: block; margin-bottom: 5px; color: var(--navy); font-size: .88rem; }
+    .review-reason p { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .review-note { display: flex; align-items: flex-start; gap: 11px; margin-top: 20px; color: #49556a; font-size: .84rem; }
+    .review-note svg { flex: 0 0 auto; width: 19px; height: 19px; margin-top: 2px; color: var(--blue); }
+    .review-steps { padding: 27px 29px; border-radius: 20px; color: var(--white); background: var(--navy); box-shadow: var(--shadow); }
+    .review-steps > strong { display: block; margin-bottom: 12px; color: #f2c77f; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+    .review-step { display: grid; grid-template-columns: 36px 1fr; gap: 13px; align-items: start; padding-block: 15px; }
+    .review-step + .review-step { border-top: 1px solid rgba(255,255,255,.13); }
+    .review-step-number { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: #a9c4ff; background: rgba(87,143,255,.16); font-size: .78rem; font-weight: 850; }
+    .review-step h3 { margin: 0 0 3px; font-size: .96rem; }
+    .review-step p { margin: 0; color: #bec8d8; font-size: .82rem; }
+
+    .price-section { padding-block: 58px; background: var(--paper); }
+    .price-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 30px; padding: 34px 40px; border: 1px solid #e1e8f4; border-radius: 22px; background: var(--white); box-shadow: 0 16px 45px rgba(16,26,48,.07); }
+    .price-copy h2 { margin: 12px 0 8px; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+    .price-copy p { margin: 0; color: var(--muted); }
+    .price-copy p strong { color: var(--ink); }
+    .price-offer { min-width: 260px; text-align: center; }
+    .price-offer > span { display: block; color: var(--muted); font-size: .76rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .price-offer > strong { display: block; margin: 1px 0 14px; color: var(--navy); font-size: clamp(2.3rem, 4vw, 3.2rem); line-height: 1.15; letter-spacing: -.06em; }
+    .price-offer .button { width: 100%; }
+
+    section { scroll-margin-top: 24px; }
+    .section { padding-block: 100px; }
+    .section-heading { max-width: 650px; margin: 0 auto 43px; text-align: center; }
+    .section-heading .eyebrow { justify-content: center; }
+    h2 { margin: 13px 0 12px; font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.13; letter-spacing: -.045em; }
+    .section-heading p { max-width: 570px; margin: 0 auto; color: var(--muted); }
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .gallery-card { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--white); color: inherit; text-decoration: none; box-shadow: 0 10px 30px rgba(16,26,48,.05); transition: transform .25s, box-shadow .25s; }
+    .gallery-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+    .gallery-photo { overflow: hidden; height: 310px; background: #e9edf4; }
+    .gallery-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+    .gallery-card:hover .gallery-photo img { transform: scale(1.04); }
+    .gallery-card:nth-child(1) .gallery-photo img { object-position: center 35%; }
+    .gallery-card:nth-child(2) .gallery-photo img { object-position: center 45%; }
+    .gallery-card:nth-child(3) .gallery-photo img { object-position: center 40%; }
+    .gallery-info { padding: 18px 20px 20px; }
+    .gallery-info span { color: var(--blue-dark); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .gallery-info h3 { margin: 5px 0 3px; font-size: 1.08rem; }
+    .gallery-info p { margin: 0; color: var(--muted); font-size: .85rem; }
+    .gallery-info .sample-link { display: inline-block; margin-top: 12px; color: var(--blue-dark); font-size: .8rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+    .gallery-cta { margin-top: 31px; text-align: center; }
+
+    .dark-section { color: var(--white); background: var(--navy); }
+    .dark-section .section-heading p { color: #b7c1d2; }
+    .dark-section .eyebrow { color: #f2c77f; }
+    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .value-card { min-height: 218px; padding: 26px; border: 1px solid rgba(255,255,255,.13); border-radius: 17px; background: rgba(255,255,255,.045); }
+    .value-icon { display: grid; width: 45px; height: 45px; place-items: center; border-radius: 13px; background: rgba(87,143,255,.15); color: #9abbff; }
+    .value-icon svg { width: 22px; height: 22px; }
+    .value-card h3 { margin: 19px 0 7px; font-size: 1.08rem; }
+    .value-card p { margin: 0; color: #bec8d8; font-size: .9rem; }
+
+    .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: steps; }
+    .how-card { position: relative; padding: 0 13px; counter-increment: steps; }
+    .step-number { display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid #d5e2ff; border-radius: 15px; color: var(--blue-dark); background: #edf3ff; font-size: .92rem; font-weight: 850; }
+    .how-card h3 { margin: 17px 0 6px; font-size: 1.08rem; }
+    .how-card p { max-width: 300px; margin: 0; color: var(--muted); font-size: .9rem; }
+    .how-card:not(:last-child)::after { content: ""; position: absolute; top: 24px; right: -25px; width: 40px; height: 1px; background: #cbd6e8; }
+    .how-card:first-child .step-number::before { content: "01"; }
+    .how-card:nth-child(2) .step-number::before { content: "02"; }
+    .how-card:nth-child(3) .step-number::before { content: "03"; }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 430px) 1fr;
+      align-items: center;
+      gap: 58px;
+      max-width: 940px;
+      margin: 0 auto 52px;
+    }
+    .demo-video {
+      overflow: hidden;
+      border: 1px solid #dfe5ef;
+      border-radius: 24px;
+      background: var(--navy);
+      box-shadow: 0 28px 70px rgba(16,26,48,.15);
+    }
+    .demo-video video {
+      display: block;
+      width: 100%;
+      max-height: 620px;
+      object-fit: contain;
+      background: var(--navy);
+    }
+    .demo-copy { max-width: 420px; }
+    .demo-copy h3 { margin: 12px 0 18px; font-size: clamp(1.55rem, 3vw, 2.15rem); line-height: 1.15; letter-spacing: -.035em; }
+    .demo-list { display: grid; gap: 12px; }
+    .demo-list span { display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 12px; color: #49556a; font-size: .92rem; }
+    .demo-list strong {
+      display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px;
+      color: var(--blue-dark); background: #edf3ff; font-size: .78rem;
+    }
+
+    .faq-section { background: var(--paper); }
+    .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 75px; align-items: start; }
+    .faq-intro h2 { font-size: clamp(2rem, 3vw, 2.7rem); }
+    .faq-intro p { color: var(--muted); }
+    .faq-list { border-top: 1px solid #dfe4ec; }
+    details { border-bottom: 1px solid #dfe4ec; }
+    summary { position: relative; padding: 20px 38px 20px 0; cursor: pointer; list-style: none; font-weight: 750; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; position: absolute; top: 16px; right: 4px; color: var(--blue); font-size: 1.45rem; font-weight: 500; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: -4px 35px 20px 0; color: var(--muted); font-size: .9rem; }
+
+    .closing { padding-block: 78px; color: var(--white); background: linear-gradient(110deg, #172644, #101a30); }
+    .closing-inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .closing-copy { max-width: 650px; }
+    .closing h2 { margin: 0 0 10px; font-size: clamp(2rem, 3.5vw, 2.8rem); }
+    .closing p { margin: 0; color: #c5cede; }
+    .closing .button { flex: 0 0 auto; }
+    footer { padding-block: 27px; color: #bec7d6; background: #0c1425; font-size: .8rem; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+    .footer-inner .brand { color: white; font-size: .96rem; }
+    .footer-inner .brand-logo { width: 36px; height: 36px; filter: drop-shadow(0 4px 12px rgba(79,227,255,.35)); }
+    .footer-inner .brand-name { font-size: .95rem; }
+    .footer-inner .brand-name small { color: #8db4ff; }
+    .footer-contact { display: flex; align-items: center; gap: 7px; }
+    .footer-contact svg { width: 16px; height: 16px; color: #80d5ae; }
+    .mobile-cta { display: none; }
+
+    @media (max-width: 850px) {
+      .nav-links a:not(.button) { display: none; }
+      .hero-inner { grid-template-columns: 1fr .8fr; gap: 25px; min-height: 550px; }
+      .floating-chip { left: -18px; }
+      .review-grid { gap: 32px; }
+      .gallery-photo { height: 260px; }
+      .faq-layout { gap: 40px; }
+    }
+    @media (max-width: 650px) {
+      .container { width: min(100% - 34px, 500px); }
+      .topline { font-size: .7rem; }
+      .nav { min-height: 68px; }
+      .brand { gap: 9px; }
+      .brand-logo { width: 38px; height: 38px; }
+      .brand-name { font-size: .94rem; }
+      .brand-name small { font-size: .52rem; letter-spacing: .1em; }
+      .nav .button { min-height: 41px; padding-inline: 14px; font-size: .78rem; }
+      .hero-inner { display: flex; flex-direction: column; align-items: stretch; gap: 31px; padding-block: 53px 45px; }
+      h1 { max-width: 520px; font-size: clamp(2.55rem, 12vw, 3.55rem); }
+      .hero-copy > p { font-size: .98rem; }
+      .hero-actions { margin-top: 23px; }
+      .hero-actions .button { width: 100%; }
+      .hero-notes { gap: 10px 16px; margin-top: 20px; font-size: .75rem; }
+      .hero-visual { width: min(84%, 360px); margin: 0 auto 0 22px; }
+      .hero-image-wrap { aspect-ratio: 1; border-radius: 18px; }
+      .floating-chip { top: 12%; left: -22px; padding: 9px 11px; font-size: .7rem; }
+      .chip-icon { width: 30px; height: 30px; }
+      .image-caption { right: 16px; bottom: 15px; left: 16px; }
+      .image-caption strong { font-size: .9rem; }
+      .image-caption span { font-size: .73rem; }
+      .benefit-row { grid-template-columns: 1fr; gap: 0; padding-block: 9px; }
+      .benefit { justify-content: flex-start; padding: 11px 2px; }
+      .benefit + .benefit { border-top: 1px solid var(--line); border-left: 0; }
+      .section { padding-block: 72px; }
+      .review-section { padding-block: 64px; }
+      .review-grid { grid-template-columns: 1fr; gap: 27px; }
+      .review-reasons { grid-template-columns: 1fr; }
+      .review-reason { min-height: 0; }
+      .review-reasons { grid-template-columns: 1fr; }
+      .review-reason { min-height: 0; }
+      .review-steps { padding: 23px 21px; }
+      .price-section { padding-block: 38px; }
+      .price-card { grid-template-columns: 1fr; gap: 22px; padding: 25px 22px; }
+      .price-offer { min-width: 0; text-align: left; }
+      .price-offer > strong { font-size: 2.7rem; }
+      .section-heading { margin-bottom: 30px; }
+      .gallery { grid-template-columns: 1fr; gap: 15px; }
+      .gallery-photo { height: 320px; }
+      .gallery-card:nth-child(2) .gallery-photo img { object-position: center 40%; }
+      .value-grid { grid-template-columns: 1fr; gap: 12px; }
+      .value-card { min-height: 0; padding: 22px; }
+      .value-card h3 { margin-top: 14px; }
+      .how-grid { grid-template-columns: 1fr; gap: 25px; }
+      .how-card { display: grid; grid-template-columns: 48px 1fr; column-gap: 15px; padding: 0; }
+      .how-card h3 { align-self: end; margin: 0 0 2px; }
+      .how-card p { grid-column: 2; }
+      .how-card:not(:last-child)::after { top: 52px; left: 23px; right: auto; width: 1px; height: 24px; }
+      .demo-layout { grid-template-columns: 1fr; gap: 24px; margin-bottom: 38px; }
+      .demo-video { width: min(100%, 390px); margin-inline: auto; }
+      .demo-copy { max-width: none; text-align: left; }
+      .faq-layout { grid-template-columns: 1fr; gap: 25px; }
+      .faq-intro h2 { max-width: 460px; }
+      .closing { padding-block: 60px; }
+      .closing-inner { align-items: stretch; flex-direction: column; }
+      .closing .button { width: 100%; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+      .footer-contact { font-size: .78rem; }
+      .mobile-cta {
+        position: fixed; z-index: 5; right: 12px; bottom: 12px; left: 12px; display: flex;
+        justify-content: center; min-height: 51px; border-radius: 999px; background: #22b66c;
+        color: #fff; box-shadow: 0 10px 30px rgba(16,26,48,.25); font-size: .91rem; font-weight: 800;
+      }
+      .mobile-cta svg { width: 19px; height: 19px; }
+      footer { padding-bottom: 82px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+      .brand-logo .bl-wave { opacity: .85; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topline">
+    <div class="container topline-inner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+      Facilite a avaliação no Google com NFC + QR Code
+    </div>
+  </div>
+
+  <header>
+    <nav class="container nav" aria-label="Navegação principal">
+      <a class="brand" href="#" aria-label="BioConnect NFC+QrCode, início">
+        <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="blg-ih-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3f93"/><stop offset=".55" stop-color="#12224a"/><stop offset="1" stop-color="#0b1428"/></linearGradient>
+            <linearGradient id="blg-ih-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fe3ff"/><stop offset="1" stop-color="#8db4ff"/></linearGradient>
+          </defs>
+          <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#blg-ih-bg)"/>
+          <rect x="1.6" y="1.6" width="44.8" height="44.8" rx="12.4" fill="none" stroke="url(#blg-ih-a)" stroke-opacity=".4" stroke-width="1.2"/>
+          <g class="bl-orbit"><circle cx="24" cy="24" r="20.5" fill="none" stroke="url(#blg-ih-a)" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.5 7"/></g>
+          <g fill="none" stroke="#eaf2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17.5V14a2.5 2.5 0 0 1 2.5-2.5H17"/><path d="M31 11.5h3.5A2.5 2.5 0 0 1 37 14v3.5"/><path d="M11 30.5V34a2.5 2.5 0 0 0 2.5 2.5H17"/></g>
+          <g fill="url(#blg-ih-a)"><rect class="bl-pixel" x="31.5" y="31.5" width="5" height="5" rx="1.3"/><rect class="bl-pixel bl-pixel-2" x="31.5" y="24" width="2" height="2" rx=".6"/><rect class="bl-pixel bl-pixel-3" x="24" y="31.5" width="2" height="2" rx=".6"/></g>
+          <circle class="bl-core" cx="20.5" cy="24" r="3.4" fill="url(#blg-ih-a)"/>
+          <g fill="none" stroke="url(#blg-ih-a)" stroke-width="2" stroke-linecap="round"><path class="bl-wave bl-wave-1" d="M24.6 18.2a8.2 8.2 0 0 1 0 11.6"/><path class="bl-wave bl-wave-2" d="M27.8 15a12.7 12.7 0 0 1 0 18"/><path class="bl-wave bl-wave-3" d="M31 11.8a17.2 17.2 0 0 1 0 24.4"/></g>
+        </svg>
+        <span class="brand-name">BioConnect<small>NFC+QrCode</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#avaliacoes-google"><strong>Avaliações no Google</strong></a>
+        <a href="#modelos">Modelos</a>
+        <a href="#preco">Preço</a>
+        <a href="#vantagens">Vantagens</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a class="button" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Quero%20pedir%20a%20placa%20com%20BioSite%20por%20R%24%20100%2C00%20%28sem%20painel%20administrador%29." target="_blank" rel="noopener noreferrer">Pedir por R$ 100,00</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow">Avaliações no Google • NFC + QR Code</span>
+          <h1>Sua principal conexão: <em>avaliação no Google.</em></h1>
+          <p>Transforme uma boa experiência em confiança para novos clientes. Com NFC ou QR Code, a placa leva seus clientes direto ao link da avaliação no Google — de forma rápida, simples e sem a necessidade de procurar pelo negócio.</p>
+          <div class="hero-actions">
+            <a class="button" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Quero%20pedir%20a%20placa%20com%20BioSite%20por%20R%24%20100%2C00%20%28sem%20painel%20administrador%29." target="_blank" rel="noopener noreferrer">
+              Quero minha placa por R$ 100,00
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="button-outline" href="#avaliacoes-google">Por que avaliar no Google</a>
+          </div>
+          <div class="hero-notes">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Sem aplicativo para o cliente</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Projeto personalizado</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Sem mensalidade</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="floating-chip">
+            <span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 9a10 10 0 0 1 14 0M8 12a6 6 0 0 1 8 0m-5 3a2 2 0 0 1 2 0"/><path d="M12 18h.01"/></svg></span>
+            Link de avaliação no Google
+          </div>
+          <a class="hero-image-wrap" href="https://braz-fitness-connect.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o BioSite de exemplo da Braz Fitness">
+            <img src="assets/midias/img02.jpg" alt="Exemplo de placa inteligente BioSite personalizada para uma academia">
+            <div class="image-caption">
+              <strong>Facilite a avaliação no Google</strong>
+              <span>Ver exemplo da Braz Fitness ↗</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="quick-benefits" aria-label="Resumo dos benefícios">
+      <div class="container benefit-row">
+        <div class="benefit">
+          <span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg></span>
+          <span><strong>Avaliação no Google</strong><small>Link em destaque no BioSite</small></span>
+        </div>
+        <div class="benefit">
+          <span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h4"/></svg></span>
+          <span><strong>Seus canais em um só lugar</strong><small>WhatsApp, redes, endereço e outros</small></span>
+        </div>
+        <div class="benefit">
+          <span class="benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span><strong>Feito para o seu negócio</strong><small>Visual alinhado à sua identidade</small></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="review-section" id="avaliacoes-google">
+      <div class="container review-grid">
+        <div class="review-copy">
+          <span class="eyebrow">O ponto principal: avaliações no Google</span>
+          <h2>Opiniões reais dão confiança a novos clientes.</h2>
+          <div class="google-highlight" aria-label="Avaliações no Google em destaque">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.5-.2-2.2H12v4.2h5.5a4.7 4.7 0 0 1-2 3v2.9h3.3c1.9-1.8 3-4.4 3-7.9Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.8-2.4l-3.3-2.9c-.9.6-2.1 1-3.5 1-2.6 0-4.8-1.8-5.6-4.1H3v3A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.6A6 6 0 0 1 6.1 12c0-.6.1-1.1.3-1.6V7.4H3A10 10 0 0 0 2 12c0 1.6.4 3.2 1 4.6l3.4-3Z"/><path fill="#EA4335" d="M12 6.3c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 12 2a10 10 0 0 0-9 5.4l3.4 3c.8-2.3 3-4.1 5.6-4.1Z"/></svg>
+            Avalie sua experiência no Google
+          </div>
+          <p>Pessoas pesquisam antes de decidir onde comprar ou contratar. Avaliações ajudam a mostrar experiências reais, tornar a reputação do negócio mais clara e oferecer segurança para quem está conhecendo sua empresa.</p>
+          <div class="review-reasons" aria-label="Por que as avaliações no Google são importantes">
+            <article class="review-reason"><strong>Mais confiança</strong><p>Opiniões de clientes ajudam novas pessoas a tomar uma decisão com mais segurança.</p></article>
+            <article class="review-reason"><strong>Presença na busca</strong><p>A experiência publicada pode reforçar a reputação da empresa no ambiente local do Google.</p></article>
+            <article class="review-reason"><strong>Acesso sem atrito</strong><p>Menos passos facilitam que clientes satisfeitos compartilhem uma opinião sincera.</p></article>
+          </div>
+          <div class="review-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            <span>A placa facilita o acesso; a avaliação é sempre uma escolha livre e sincera do cliente.</span>
+          </div>
+        </div>
+        <div class="review-steps">
+          <strong>Um caminho simples para avaliar</strong>
+          <div class="review-step">
+            <span class="review-step-number">01</span>
+            <div><h3>Aproxime ou escaneie</h3><p>O cliente usa NFC ou a câmera do celular para abrir o BioSite.</p></div>
+          </div>
+          <div class="review-step">
+            <span class="review-step-number">02</span>
+            <div><h3>Encontre o link do Google</h3><p>A avaliação fica junto dos outros canais importantes do negócio.</p></div>
+          </div>
+          <div class="review-step">
+            <span class="review-step-number">03</span>
+            <div><h3>Compartilhe uma experiência real</h3><p>O cliente decide se quer avaliar e o que deseja escrever.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="price-section" id="preco">
+      <div class="container">
+        <div class="price-card">
+          <div class="price-copy">
+            <span class="eyebrow">Placa inteligente + BioSite</span>
+            <h2>Seu negócio conectado por NFC e QR Code</h2>
+            <p>Pagamento único, <strong>sem mensalidade</strong>. O pacote não inclui painel administrador.</p>
+          </div>
+          <div class="price-offer">
+            <span>Valor do conjunto</span>
+            <strong>R$ 100,00</strong>
+            <a class="button" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Quero%20pedir%20a%20placa%20com%20BioSite%20por%20R%24%20100%2C00%20%28sem%20painel%20administrador%29." target="_blank" rel="noopener noreferrer">Quero pedir a minha</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modelos">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Para diferentes negócios</span>
+          <h2>Uma placa que tem a cara da sua marca</h2>
+          <p>Inspire-se em alguns exemplos de apresentação. O seu projeto pode ser pensado para o seu segmento e identidade visual.</p>
+        </div>
+        <div class="gallery">
+          <a class="gallery-card" href="https://papel-e-sonhos-connect.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o BioSite de exemplo Papel e Sonhos">
+            <div class="gallery-photo"><img src="assets/midias/img01.jpg" alt="Placa inteligente com NFC e QR Code para papelaria e informática" loading="lazy"></div>
+            <div class="gallery-info"><span>Atendimento e varejo</span><h3>Todos os caminhos da sua loja</h3><p>Facilite o acesso a contatos, avaliações e informações do negócio.</p><div class="sample-link">Abrir BioSite ↗</div></div>
+          </a>
+          <a class="gallery-card" href="https://studio-sidlaine-thomaz-hair-connect.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o BioSite de exemplo do Studio Sidlaine Thomaz Hair">
+            <div class="gallery-photo"><img src="assets/midias/img03.png" alt="Placa BioSite personalizada para um estúdio de cabelo" loading="lazy"></div>
+            <div class="gallery-info"><span>Beleza e serviços</span><h3>Seu trabalho merece destaque</h3><p>Apresente portfólio, redes sociais e formas de agendamento.</p><div class="sample-link">Abrir BioSite ↗</div></div>
+          </a>
+          <a class="gallery-card" href="https://canto-do-curio-connect.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o BioSite de exemplo do Canto do Curió">
+            <div class="gallery-photo"><img src="assets/midias/img04.jpeg" alt="Placa BioSite de uma loja de produtos para animais" loading="lazy"></div>
+            <div class="gallery-info"><span>Comércio local</span><h3>Mais perto dos seus clientes</h3><p>Reúna localização, contato e outros links importantes da sua empresa.</p><div class="sample-link">Abrir BioSite ↗</div></div>
+          </a>
+        </div>
+        <div class="gallery-cta">
+          <a class="button" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Quero%20um%20BioSite%20personalizado%20para%20o%20meu%20neg%C3%B3cio." target="_blank" rel="noopener noreferrer">
+            Quero um modelo para meu negócio
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark-section" id="vantagens">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Prático para você e para quem chega</span>
+          <h2>Menos procura. Mais conexão com sua marca.</h2>
+          <p>Uma forma direta e atual de apresentar seu negócio no ponto de atendimento, no balcão ou onde fizer sentido.</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card">
+            <span class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8"/><circle cx="12" cy="12" r="4"/></svg></span>
+            <h3>Acesso sem complicação</h3>
+            <p>O cliente aproxima um celular compatível com NFC ou usa a câmera para ler o QR Code.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></span>
+            <h3>Seus links organizados</h3>
+            <p>Deixe à mão os canais que mais importam: WhatsApp, Instagram, localização, catálogo e outros.</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="m9 10 2 2 4-4"/></svg></span>
+            <h3>Uma apresentação profissional</h3>
+            <p>Uma peça personalizada que ajuda a sua marca a ser lembrada no momento do atendimento.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Do seu jeito, em poucos passos</span>
+          <h2>Como seu BioSite ganha vida</h2>
+          <p>Conte o que seu negócio precisa e vamos conversar sobre a melhor apresentação para sua marca.</p>
+        </div>
+        <div class="demo-layout">
+          <div class="demo-video">
+            <video controls playsinline preload="metadata" poster="assets/demonstracao-placas-nfc-poster.jpg" aria-label="Vídeo demonstrativo do funcionamento da placa NFC e QR Code">
+              <source src="assets/demonstracao-placas-nfc.webm" type="video/webm">
+              <source src="assets/demonstracao-placas-nfc.mp4" type="video/mp4">
+              Seu navegador não suporta vídeos HTML5.
+            </video>
+          </div>
+          <div class="demo-copy">
+            <span class="eyebrow">Veja na prática</span>
+            <h3>Um toque ou um QR Code abre todo o seu negócio.</h3>
+            <div class="demo-list">
+              <span><strong>1</strong> Aproxime o celular da placa NFC ou escaneie o QR Code.</span>
+              <span><strong>2</strong> Abra o BioSite com WhatsApp, redes sociais e contatos.</span>
+              <span><strong>3</strong> Direcione o cliente ao link de avaliação no Google.</span>
+            </div>
+          </div>
+        </div>
+        <div class="how-grid">
+          <article class="how-card"><span class="step-number" aria-hidden="true"></span><h3>Conte sobre seu negócio</h3><p>Fale com a equipe e compartilhe seus canais, informações e preferências visuais.</p></article>
+          <article class="how-card"><span class="step-number" aria-hidden="true"></span><h3>Defina seu projeto</h3><p>Alinhe o conteúdo do BioSite e a personalização da placa para a sua identidade.</p></article>
+          <article class="how-card"><span class="step-number" aria-hidden="true"></span><h3>Conecte com um toque</h3><p>Seus clientes acessam a página aproximando o celular compatível ou lendo o QR Code.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="duvidas">
+      <div class="container faq-layout">
+        <div class="faq-intro">
+          <span class="eyebrow">Dúvidas frequentes</span>
+          <h2>Quer saber mais antes de começar?</h2>
+          <p>Chame a gente no WhatsApp para conversar sobre seu projeto, valores e opções disponíveis.</p>
+          <a class="button" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Tenho%20d%C3%BAvidas%20sobre%20o%20BioSite%20com%20NFC%20e%20QR%20Code." target="_blank" rel="noopener noreferrer">Falar com a equipe</a>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>O que é um BioSite com placa NFC e QR Code?</summary>
+            <p>É uma página com os links e informações do seu negócio, acessada por meio da placa: basta aproximar um celular compatível com NFC ou escanear o QR Code.</p>
+          </details>
+          <details>
+            <summary>O cliente precisa instalar algum aplicativo?</summary>
+            <p>Não. A leitura do QR Code é feita pela câmera do celular. Para o NFC, basta aproximar um aparelho compatível; o acesso acontece pelo navegador.</p>
+          </details>
+          <details>
+            <summary>Que tipo de informação posso colocar no BioSite?</summary>
+            <p>Você pode reunir os principais canais do seu negócio, como WhatsApp, redes sociais, endereço, catálogo e o link para avaliação no Google.</p>
+          </details>
+          <details>
+            <summary>O visual pode ser personalizado?</summary>
+            <p>Os exemplos mostram diferentes estilos e segmentos. Converse com a equipe para alinhar as opções de personalização para a sua marca.</p>
+          </details>
+          <details>
+            <summary>Quanto custa a placa com o BioSite?</summary>
+              <p>A placa com o BioSite custa R$ 100,00, em pagamento único e sem mensalidade, e não inclui painel administrador. Fale pelo WhatsApp para fazer seu pedido e confirmar os detalhes.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="container closing-inner">
+        <div class="closing-copy">
+          <h2>Deixe seu negócio a um toque de distância.</h2>
+          <p>Converse com a equipe e descubra como criar uma placa inteligente com a identidade da sua marca.</p>
+        </div>
+        <a class="button" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Quero%20pedir%20a%20placa%20com%20BioSite%20por%20R%24%20100%2C00%20%28sem%20painel%20administrador%29." target="_blank" rel="noopener noreferrer">
+          Pedir minha placa por R$ 100,00
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="brand" href="#" aria-label="BioConnect NFC+QrCode, início">
+        <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="blg-if-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3f93"/><stop offset=".55" stop-color="#12224a"/><stop offset="1" stop-color="#0b1428"/></linearGradient>
+            <linearGradient id="blg-if-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fe3ff"/><stop offset="1" stop-color="#8db4ff"/></linearGradient>
+          </defs>
+          <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#blg-if-bg)"/>
+          <rect x="1.6" y="1.6" width="44.8" height="44.8" rx="12.4" fill="none" stroke="url(#blg-if-a)" stroke-opacity=".4" stroke-width="1.2"/>
+          <g class="bl-orbit"><circle cx="24" cy="24" r="20.5" fill="none" stroke="url(#blg-if-a)" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.5 7"/></g>
+          <g fill="none" stroke="#eaf2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17.5V14a2.5 2.5 0 0 1 2.5-2.5H17"/><path d="M31 11.5h3.5A2.5 2.5 0 0 1 37 14v3.5"/><path d="M11 30.5V34a2.5 2.5 0 0 0 2.5 2.5H17"/></g>
+          <g fill="url(#blg-if-a)"><rect class="bl-pixel" x="31.5" y="31.5" width="5" height="5" rx="1.3"/><rect class="bl-pixel bl-pixel-2" x="31.5" y="24" width="2" height="2" rx=".6"/><rect class="bl-pixel bl-pixel-3" x="24" y="31.5" width="2" height="2" rx=".6"/></g>
+          <circle class="bl-core" cx="20.5" cy="24" r="3.4" fill="url(#blg-if-a)"/>
+          <g fill="none" stroke="url(#blg-if-a)" stroke-width="2" stroke-linecap="round"><path class="bl-wave bl-wave-1" d="M24.6 18.2a8.2 8.2 0 0 1 0 11.6"/><path class="bl-wave bl-wave-2" d="M27.8 15a12.7 12.7 0 0 1 0 18"/><path class="bl-wave bl-wave-3" d="M31 11.8a17.2 17.2 0 0 1 0 24.4"/></g>
+        </svg>
+        <span class="brand-name">BioConnect<small>NFC+QrCode</small></span>
+      </a>
+      <span class="footer-contact">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.4h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.4ZM12.1 21.7c-1.7 0-3.4-.5-4.9-1.3l-.4-.2-3.9 1 1-3.8-.2-.4a9.8 9.8 0 0 1-1.5-5.2c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 7 2.9a9.7 9.7 0 0 1 2.9 7c0 5.4-4.4 9.8-9.8 9.8Zm5.4-7.3c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.1-.2-.5-.5-.4-.7-.4H8c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.7 1.1 2.9c.1.2 2 3.1 4.9 4.3.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.2-.3-.3-.5-.4Z"/></svg>
+        Atendimento pelo WhatsApp: (21) 98717-2463
+      </span>
+      <span>© 2026 BioConnect NFC+QrCode</span>
+    </div>
+  </footer>
+
+  <a class="button mobile-cta" href="https://wa.me/5521987172463?text=Ol%C3%A1%21%20Quero%20pedir%20a%20placa%20com%20BioSite%20por%20R%24%20100%2C00%20%28sem%20painel%20administrador%29." target="_blank" rel="noopener noreferrer" aria-label="Peça a placa com BioSite por R$ 100,00 pelo WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 12.1 0C5.6 0 .3 5.3.3 11.8c0 2.1.6 4.1 1.6 5.9L.2 24l6.5-1.7a11.8 11.8 0 0 0 5.4 1.4h.1c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.5-8.4Z"/></svg>
+    Quero minha placa por R$ 100,00
+  </a>
+</body>
+</html>

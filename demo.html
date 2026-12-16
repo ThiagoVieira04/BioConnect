@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <meta name="description" content="BioConnect NFC+QrCode: demonstração dos BioSites criados. Veja a foto da placa e os valores de cada negócio, sem mensalidade.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <title>Demonstração — BioConnect NFC+QrCode</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #172033;
+      --navy: #101a30;
+      --navy-light: #1b2945;
+      --blue: #3878f6;
+      --blue-dark: #2462dc;
+      --gold: #f0b968;
+      --white: #fff;
+      --line: rgba(255, 255, 255, .12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--white);
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(56, 120, 246, .35), transparent 55%),
+        linear-gradient(160deg, #101a30 0%, #14213b 55%, #0c1425 100%);
+      background-attachment: fixed;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    * { -webkit-tap-highlight-color: transparent; }
+
+    .wrap {
+      width: min(460px, 100% - 32px);
+      margin-inline: auto;
+      padding: 48px 0 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .brand {
+      display: inline-flex; align-items: center; gap: 11px;
+      font-size: 1.05rem; font-weight: 850; letter-spacing: -.04em;
+    }
+    .brand-logo { width: 44px; height: 44px; flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 4px 12px rgba(79, 227, 255, .32)); }
+    .brand-name { display: flex; flex-direction: column; line-height: 1.05; font-size: 1.04rem; font-weight: 850; letter-spacing: -.035em; }
+    .brand-name small { margin-top: 3px; color: #8db4ff; font-size: .58rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .brand-logo .bl-orbit { transform-origin: 24px 24px; animation: bl-spin 11s linear infinite; }
+    .brand-logo .bl-core { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px rgba(79,227,255,.85)); animation: bl-pulse 2.2s ease-in-out infinite; }
+    .brand-logo .bl-wave { opacity: .2; animation: bl-wave 2.2s ease-in-out infinite; }
+    .brand-logo .bl-wave-2 { animation-delay: -.73s; }
+    .brand-logo .bl-wave-3 { animation-delay: -1.46s; }
+    .brand-logo .bl-pixel { animation: bl-blink 1.6s steps(2, jump-none) infinite; }
+    .brand-logo .bl-pixel-2 { animation-delay: -.4s; }
+    .brand-logo .bl-pixel-3 { animation-delay: -.8s; }
+    @keyframes bl-spin { to { transform: rotate(360deg); } }
+    @keyframes bl-pulse { 0%, 100% { transform: scale(.82); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+    @keyframes bl-wave { 0% { opacity: .05; transform: translateX(-2.5px); } 38% { opacity: 1; } 100% { opacity: .05; transform: translateX(1.5px); } }
+    @keyframes bl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+    .intro { margin: 26px 0 18px; text-align: center; }
+    .intro h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 6vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+    }
+    .intro h1 em { color: #8db4ff; font-style: normal; }
+    .intro p { margin: 0; color: #b7c1d2; font-size: .92rem; }
+
+    .fee-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 22px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(52, 199, 123, .14);
+      border: 1px solid rgba(52, 199, 123, .5);
+      color: #8ff0bc;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .02em;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .22);
+    }
+    .fee-banner::before { content: "✓"; font-size: .95rem; }
+    .fee-banner[hidden] { display: none; }
+
+    .highlight {
+      width: 100%;
+      margin: 0 0 28px;
+      padding: 22px 20px;
+      border: 1px solid rgba(141, 180, 255, .35);
+      border-radius: 20px;
+      background:
+        radial-gradient(ellipse at 100% 0%, rgba(56, 120, 246, .28), transparent 60%),
+        rgba(255, 255, 255, .05);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .26);
+      text-align: center;
+    }
+    .highlight .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(240, 185, 104, .14); color: var(--gold);
+      font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .highlight .tag::before { content: ""; width: 16px; height: 2px; background: currentColor; }
+    .highlight h2 {
+      margin: 12px 0 10px;
+      font-size: clamp(1.15rem, 4.6vw, 1.4rem);
+      line-height: 1.25;
+      letter-spacing: -.03em;
+    }
+    .highlight h2 em { color: #8db4ff; font-style: normal; }
+    .highlight p {
+      margin: 0 0 16px;
+      color: #c7d0df;
+      font-size: .88rem;
+      line-height: 1.62;
+    }
+    .highlight p strong { color: #fff; }
+    .highlight ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 9px;
+      text-align: left;
+    }
+    .highlight li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .04);
+      color: #d6deec;
+      font-size: .83rem;
+      line-height: 1.45;
+    }
+    .highlight li svg {
+      flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px; color: #79d4b0;
+    }
+
+    .list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, .05);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, .28);
+    }
+
+    .item-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      flex: 0 0 auto;
+      width: 62px;
+      height: 62px;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #1b2945;
+      border: 1px solid rgba(255, 255, 255, .14);
+      display: grid;
+      place-items: center;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+
+    .meta { min-width: 0; flex: 1 1 auto; }
+    .meta strong {
+      display: block;
+      font-size: 1rem;
+      letter-spacing: -.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta small {
+      display: block;
+      color: #9fb0c9;
+      font-size: .78rem;
+    }
+
+    .site-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(56, 120, 246, .35);
+      transition: background .2s, transform .2s;
+    }
+    .site-btn svg { width: 14px; height: 14px; }
+    .site-btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+
+    .plate {
+      position: relative;
+      display: block;
+      margin-top: 13px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: #0e1830;
+    }
+    .plate img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      transition: transform .35s;
+    }
+    .plate:hover img { transform: scale(1.03); }
+    .plate-tag {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(10, 18, 34, .72);
+      border: 1px solid rgba(255, 255, 255, .18);
+      color: #dbe6ff;
+      font-size: .66rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+
+    .video-wrap {
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: #000;
+    }
+    .video-wrap video { display: block; width: 100%; }
+    .video-demo .video-wrap { max-width: 260px; margin: 14px auto 0; }
+
+    .video-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(141, 180, 255, .4);
+      background: rgba(56, 120, 246, .12);
+      color: #cfe0ff;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    .video-link:hover { background: rgba(56, 120, 246, .22); }
+
+    .plans {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 13px;
+    }
+
+    .plan {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .04);
+      text-align: center;
+      transition: transform .2s, border-color .2s, background .2s;
+    }
+    .plan:hover { transform: translateY(-2px); border-color: rgba(141, 180, 255, .55); }
+    .plan.featured {
+      border-color: rgba(56, 120, 246, .65);
+      background: rgba(56, 120, 246, .16);
+      box-shadow: inset 0 0 0 1px rgba(56, 120, 246, .2);
+    }
+    .plan-label {
+      color: #a9bdd8;
+      font-size: .64rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+    .plan strong {
+      font-size: 1.18rem;
+      letter-spacing: -.03em;
+      color: #fff;
+    }
+    .plan.featured strong { color: #bcd3ff; }
+    .plan small {
+      color: #93a4bf;
+      font-size: .68rem;
+      line-height: 1.35;
+    }
+    .plan-cta {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(56, 120, 246, .22);
+      color: #d3e1ff;
+      font-size: .68rem;
+      font-weight: 800;
+    }
+    .plan.featured .plan-cta { background: var(--blue); color: #fff; }
+
+    .pricing { margin-top: 30px; }
+    .pricing .plans { margin-top: 20px; }
+    .pricing .plan { padding: 18px 14px; gap: 5px; }
+    .pricing .plan strong { font-size: 1.35rem; }
+
+    .foot {
+      margin-top: 30px;
+      text-align: center;
+      color: #8a97ad;
+      font-size: .76rem;
+    }
+    .foot a { color: #a9c4ff; font-weight: 700; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation: none !important; }
+      .brand-logo .bl-wave { opacity: .85; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BioConnect NFC+QrCode, voltar ao início">
+      <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="blg-dh-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3f93"/><stop offset=".55" stop-color="#12224a"/><stop offset="1" stop-color="#0b1428"/></linearGradient>
+          <linearGradient id="blg-dh-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fe3ff"/><stop offset="1" stop-color="#8db4ff"/></linearGradient>
+        </defs>
+        <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#blg-dh-bg)"/>
+        <rect x="1.6" y="1.6" width="44.8" height="44.8" rx="12.4" fill="none" stroke="url(#blg-dh-a)" stroke-opacity=".4" stroke-width="1.2"/>
+        <g class="bl-orbit"><circle cx="24" cy="24" r="20.5" fill="none" stroke="url(#blg-dh-a)" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.5 7"/></g>
+        <g fill="none" stroke="#eaf2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17.5V14a2.5 2.5 0 0 1 2.5-2.5H17"/><path d="M31 11.5h3.5A2.5 2.5 0 0 1 37 14v3.5"/><path d="M11 30.5V34a2.5 2.5 0 0 0 2.5 2.5H17"/></g>
+        <g fill="url(#blg-dh-a)"><rect class="bl-pixel" x="31.5" y="31.5" width="5" height="5" rx="1.3"/><rect class="bl-pixel bl-pixel-2" x="31.5" y="24" width="2" height="2" rx=".6"/><rect class="bl-pixel bl-pixel-3" x="24" y="31.5" width="2" height="2" rx=".6"/></g>
+        <circle class="bl-core" cx="20.5" cy="24" r="3.4" fill="url(#blg-dh-a)"/>
+        <g fill="none" stroke="url(#blg-dh-a)" stroke-width="2" stroke-linecap="round"><path class="bl-wave bl-wave-1" d="M24.6 18.2a8.2 8.2 0 0 1 0 11.6"/><path class="bl-wave bl-wave-2" d="M27.8 15a12.7 12.7 0 0 1 0 18"/><path class="bl-wave bl-wave-3" d="M31 11.8a17.2 17.2 0 0 1 0 24.4"/></g>
+      </svg>
+      <span class="brand-name">BioConnect<small>NFC+QrCode</small></span>
+    </a>
+
+    <div class="intro">
+      <h1>Demonstração de <em>BioSites</em></h1>
+      <p id="intro-text">Toque na logo ou na foto da placa para abrir o BioSite.</p>
+    </div>
+
+    <div class="fee-banner" id="fee-banner" hidden></div>
+
+    <section class="highlight" aria-label="A importância da placa com QR Code e NFC">
+      <span class="tag">Por que ter a sua placa</span>
+      <h2>Uma placa com <em>QR Code + NFC</em> conecta seu cliente ao seu negócio em segundos.</h2>
+      <p>Hoje o cliente pesquisa e decide pelo celular. A placa inteligente coloca <strong>WhatsApp, redes sociais, localização e avaliação no Google</strong> a um toque de distância — sem aplicativo, sem complicação e com a sua marca em destaque.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Mais avaliações no Google e mais confiança para novos clientes.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Atendimento mais rápido: o cliente acessa seus canais sem procurar.</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Marca mais profissional no balcão, na vitrine ou no ponto de atendimento.</li>
+      </ul>
+    </section>
+
+    <section class="highlight video-demo" aria-label="Vídeo demonstração da placa NFC">
+      <span class="tag">Demonstração</span>
+      <h2>Aproxime o celular e veja o <em>BioSite abrir</em> na hora.</h2>
+      <p>Um toque na placa NFC ou a leitura do QR Code conecta o cliente aos canais do negócio em segundos.</p>
+      <div class="video-wrap">
+        <video controls playsinline preload="metadata" poster="assets/demo-biosite-curto-poster.jpg" aria-label="Vídeo demonstrativo do funcionamento da placa NFC e QR Code">
+          <source src="assets/demo-biosite-curto.mp4" type="video/mp4">
+          Seu navegador não suporta vídeos HTML5.
+        </video>
+      </div>
+    </section>
+
+    <nav class="list" id="list" aria-label="Lista de BioSites de demonstração"></nav>
+
+    <section class="highlight pricing" aria-label="Valores dos BioSites">
+      <span class="tag">Valores</span>
+      <h2>Pagamento único, <em>sem mensalidade</em>.</h2>
+      <p>Escolha a opção ideal para o seu negócio. Você paga uma vez e usa.</p>
+      <div class="plans" id="pricing"></div>
+    </section>
+
+    <p class="foot">Feito com BioConnect NFC+QrCode · <a href="index.html">Voltar ao início</a></p>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script>
+    (function () {
+      var data = window.BIOSITE_DATA || { plans: [], businesses: [] };
+      var list = document.getElementById("list");
+
+      function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      function waLink(biz, plan) {
+        var alvo = biz && biz.name ? " o BioSite \"" + biz.name + "\"" : " o BioSite";
+        var msg = "Olá! Quero" + alvo + " na opção " + plan.label + " por " + plan.price + ".";
+        return "https://wa.me/" + data.whatsapp + "?text=" + encodeURIComponent(msg);
+      }
+
+      function planMarkup(biz, plan) {
+        var cls = plan.featured ? "plan featured" : "plan";
+        return '<a class="' + cls + '" href="' + waLink(biz, plan) + '" target="_blank" rel="noopener noreferrer">' +
+          '<span class="plan-label">' + esc(plan.label) + "</span>" +
+          "<strong>" + esc(plan.price) + "</strong>" +
+          (plan.note ? "<small>" + esc(plan.note) + "</small>" : "") +
+          '<span class="plan-cta">Quero este</span>' +
+        "</a>";
+      }
+
+      function videoMarkup(biz) {
+        if (!biz.video) return "";
+        if (/\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(biz.video)) {
+          return '<div class="video-wrap"><video controls playsinline preload="metadata" poster="' + esc(biz.photo) + '">' +
+            '<source src="' + esc(biz.video) + '">Seu navegador não suporta vídeos HTML5.</video></div>';
+        }
+        return '<a class="video-link" href="' + esc(biz.video) + '" target="_blank" rel="noopener noreferrer">▶ Assistir vídeo</a>';
+      }
+
+      function businessMarkup(biz) {
+        var logo = biz.logo
+          ? '<img src="' + esc(biz.logo) + '" alt="Logo de ' + esc(biz.name) + '" loading="lazy">'
+          : "<span>" + esc(biz.name.slice(0, 2).toUpperCase()) + "</span>";
+        var plate = biz.photo
+          ? '<a class="plate" href="' + esc(biz.site) + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir o BioSite de ' + esc(biz.name) + '">' +
+              '<img src="' + esc(biz.photo) + '" alt="Foto da placa de ' + esc(biz.name) + '" loading="lazy">' +
+              '<span class="plate-tag">Foto da placa</span>' +
+            "</a>"
+          : "";
+        return '<article class="item">' +
+          '<div class="item-head">' +
+            '<a class="logo" href="' + esc(biz.site) + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir o BioSite de ' + esc(biz.name) + '">' + logo + "</a>" +
+            '<div class="meta"><strong>' + esc(biz.name) + "</strong><small>" + esc(biz.category) + "</small></div>" +
+            '<a class="site-btn" href="' + esc(biz.site) + '" target="_blank" rel="noopener noreferrer" aria-label="Ver o BioSite de ' + esc(biz.name) + '">' +
+              'Ver BioSite<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>' +
+            "</a>" +
+          "</div>" +
+          plate +
+          videoMarkup(biz) +
+        "</article>";
+      }
+
+      function render(d) {
+        data = d;
+        if (d.intro) document.getElementById("intro-text").textContent = d.intro;
+        var fee = document.getElementById("fee-banner");
+        if (d.feeNote) { fee.textContent = d.feeNote; fee.hidden = false; } else { fee.hidden = true; }
+        list.innerHTML = (d.businesses || []).map(businessMarkup).join("");
+        var pricing = document.getElementById("pricing");
+        if (pricing) pricing.innerHTML = (d.plans || []).map(function (plan) { return planMarkup(null, plan); }).join("");
+      }
+
+      render(data);
+
+      fetch("data.json", { cache: "no-store" })
+        .then(function (res) { if (!res.ok) throw new Error("no json"); return res.json(); })
+        .then(function (json) { if (json && json.businesses) render(json); })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

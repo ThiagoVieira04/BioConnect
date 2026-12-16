@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="BioConnect NFC+QrCode">
+  <defs>
+    <linearGradient id="blg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e3f93"/>
+      <stop offset=".55" stop-color="#12224a"/>
+      <stop offset="1" stop-color="#0b1428"/>
+    </linearGradient>
+    <linearGradient id="blg-a" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#4fe3ff"/>
+      <stop offset="1" stop-color="#8db4ff"/>
+    </linearGradient>
+    <style>
+      .bl-orbit { transform-origin: 24px 24px; animation: bl-spin 11s linear infinite; }
+      .bl-core { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px rgba(79,227,255,.85)); animation: bl-pulse 2.2s ease-in-out infinite; }
+      .bl-wave { opacity: .2; animation: bl-wave 2.2s ease-in-out infinite; }
+      .bl-wave-2 { animation-delay: -.73s; }
+      .bl-wave-3 { animation-delay: -1.46s; }
+      .bl-pixel { animation: bl-blink 1.6s steps(2, jump-none) infinite; }
+      .bl-pixel-2 { animation-delay: -.4s; }
+      .bl-pixel-3 { animation-delay: -.8s; }
+      @keyframes bl-spin { to { transform: rotate(360deg); } }
+      @keyframes bl-pulse { 0%, 100% { transform: scale(.82); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+      @keyframes bl-wave { 0% { opacity: .05; transform: translateX(-2.5px); } 38% { opacity: 1; } 100% { opacity: .05; transform: translateX(1.5px); } }
+      @keyframes bl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+      @media (prefers-reduced-motion: reduce) {
+        .bl-orbit, .bl-core, .bl-wave, .bl-pixel { animation: none; }
+        .bl-wave { opacity: .85; }
+      }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#blg-bg)"/>
+  <rect x="1.6" y="1.6" width="44.8" height="44.8" rx="12.4" fill="none" stroke="url(#blg-a)" stroke-opacity=".4" stroke-width="1.2"/>
+  <g class="bl-orbit">
+    <circle cx="24" cy="24" r="20.5" fill="none" stroke="url(#blg-a)" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.5 7"/>
+  </g>
+  <g fill="none" stroke="#eaf2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 17.5V14a2.5 2.5 0 0 1 2.5-2.5H17"/>
+    <path d="M31 11.5h3.5A2.5 2.5 0 0 1 37 14v3.5"/>
+    <path d="M11 30.5V34a2.5 2.5 0 0 0 2.5 2.5H17"/>
+  </g>
+  <g class="bl-pixels" fill="url(#blg-a)">
+    <rect class="bl-pixel" x="31.5" y="31.5" width="5" height="5" rx="1.3"/>
+    <rect class="bl-pixel bl-pixel-2" x="31.5" y="24" width="2" height="2" rx=".6"/>
+    <rect class="bl-pixel bl-pixel-3" x="24" y="31.5" width="2" height="2" rx=".6"/>
+  </g>
+  <circle class="bl-core" cx="20.5" cy="24" r="3.4" fill="url(#blg-a)"/>
+  <g fill="none" stroke="url(#blg-a)" stroke-width="2" stroke-linecap="round">
+    <path class="bl-wave bl-wave-1" d="M24.6 18.2a8.2 8.2 0 0 1 0 11.6"/>
+    <path class="bl-wave bl-wave-2" d="M27.8 15a12.7 12.7 0 0 1 0 18"/>
+    <path class="bl-wave bl-wave-3" d="M31 11.8a17.2 17.2 0 0 1 0 24.4"/>
+  </g>
+</svg>

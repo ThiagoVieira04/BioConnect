@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a30">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <title>Painel de conteúdo — BioConnect NFC+QrCode</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #101a30;
+      --navy-light: #1b2945;
+      --blue: #3878f6;
+      --blue-dark: #2462dc;
+      --gold: #f0b968;
+      --line: rgba(255, 255, 255, .12);
+      --text: #e8eefb;
+      --muted: #9fb0c9;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(56, 120, 246, .28), transparent 55%),
+        linear-gradient(160deg, #101a30 0%, #14213b 55%, #0c1425 100%);
+      background-attachment: fixed;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    .top {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 22px;
+      background: rgba(12, 20, 37, .9);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 850; letter-spacing: -.03em; }
+    .brand-logo { width: 44px; height: 44px; flex: 0 0 auto; overflow: visible; filter: drop-shadow(0 4px 12px rgba(79, 227, 255, .32)); }
+    .brand-name { display: flex; flex-direction: column; line-height: 1.05; font-size: 1.02rem; font-weight: 850; letter-spacing: -.035em; }
+    .brand-name small { margin-top: 3px; color: #8db4ff; font-size: .58rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .brand-logo .bl-orbit { transform-origin: 24px 24px; animation: bl-spin 11s linear infinite; }
+    .brand-logo .bl-core { transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 4px rgba(79,227,255,.85)); animation: bl-pulse 2.2s ease-in-out infinite; }
+    .brand-logo .bl-wave { opacity: .2; animation: bl-wave 2.2s ease-in-out infinite; }
+    .brand-logo .bl-wave-2 { animation-delay: -.73s; }
+    .brand-logo .bl-wave-3 { animation-delay: -1.46s; }
+    .brand-logo .bl-pixel { animation: bl-blink 1.6s steps(2, jump-none) infinite; }
+    .brand-logo .bl-pixel-2 { animation-delay: -.4s; }
+    .brand-logo .bl-pixel-3 { animation-delay: -.8s; }
+    @keyframes bl-spin { to { transform: rotate(360deg); } }
+    @keyframes bl-pulse { 0%, 100% { transform: scale(.82); opacity: .85; } 50% { transform: scale(1.22); opacity: 1; } }
+    @keyframes bl-wave { 0% { opacity: .05; transform: translateX(-2.5px); } 38% { opacity: 1; } 100% { opacity: .05; transform: translateX(1.5px); } }
+    @keyframes bl-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+      .brand-logo .bl-wave { opacity: .85; }
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid transparent;
+      background: var(--blue); color: #fff; font: inherit; font-size: .82rem; font-weight: 800;
+      cursor: pointer; transition: filter .2s, background .2s, border-color .2s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.ghost { background: rgba(255, 255, 255, .06); border-color: var(--line); color: var(--text); }
+    .btn.ghost:hover { background: rgba(255, 255, 255, .12); }
+    .btn.danger { background: rgba(214, 69, 69, .16); border-color: rgba(214, 69, 69, .5); color: #ffb3b3; }
+
+    .wrap { width: min(920px, 100% - 32px); margin-inline: auto; padding: 26px 0 70px; }
+
+    .hint {
+      margin: 0 0 20px; padding: 13px 16px; border-radius: 12px;
+      border: 1px solid rgba(240, 185, 104, .35); background: rgba(240, 185, 104, .1);
+      color: #f3d7ab; font-size: .82rem;
+    }
+
+    .card {
+      margin-bottom: 20px; padding: 20px;
+      border: 1px solid var(--line); border-radius: 18px;
+      background: rgba(255, 255, 255, .05);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .26);
+    }
+    .card-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .card h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+    .card > h2 { margin-bottom: 14px; }
+
+    label { display: flex; flex-direction: column; gap: 6px; font-size: .74rem; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: rgba(8, 14, 26, .55);
+      color: var(--text); font: inherit; font-size: .86rem; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(56, 120, 246, .22); }
+    textarea { resize: vertical; min-height: 64px; }
+    input[type="checkbox"] { width: auto; accent-color: var(--blue); }
+
+    .grid { display: grid; gap: 12px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 640px) { .grid.two, .grid.three { grid-template-columns: 1fr; } }
+
+    .row {
+      padding: 14px; border-radius: 14px; border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .03); margin-bottom: 12px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    .row-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .row-head strong { font-size: .92rem; }
+    .row-actions { display: flex; gap: 8px; align-items: center; }
+
+    .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: .8rem; }
+
+    .biz-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .biz-head img {
+      width: 48px; height: 48px; border-radius: 10px; object-fit: contain; padding: 4px;
+      background: var(--navy-light); border: 1px solid var(--line);
+    }
+    .biz-head input { flex: 1 1 auto; }
+
+    .previews { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; align-items: flex-start; }
+    figure { margin: 0; }
+    figure img {
+      width: 130px; height: 96px; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--navy-light);
+    }
+    figcaption { margin-top: 4px; font-size: .66rem; color: var(--muted); text-align: center; }
+    .upload {
+      flex-direction: row; align-items: center; gap: 6px; cursor: pointer;
+      padding: 9px 12px; border-radius: 10px; border: 1px dashed rgba(141, 180, 255, .5);
+      background: rgba(56, 120, 246, .1); color: #cfe0ff; font-size: .76rem; font-weight: 700;
+    }
+    .upload:hover { background: rgba(56, 120, 246, .2); }
+
+    .empty { color: var(--muted); font-size: .84rem; }
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 20;
+      padding: 12px 16px; border-radius: 12px; background: #15324f; border: 1px solid rgba(141, 180, 255, .5);
+      color: #dbe9ff; font-size: .82rem; font-weight: 700;
+      opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="blg-ah-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3f93"/><stop offset=".55" stop-color="#12224a"/><stop offset="1" stop-color="#0b1428"/></linearGradient>
+          <linearGradient id="blg-ah-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4fe3ff"/><stop offset="1" stop-color="#8db4ff"/></linearGradient>
+        </defs>
+        <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#blg-ah-bg)"/>
+        <rect x="1.6" y="1.6" width="44.8" height="44.8" rx="12.4" fill="none" stroke="url(#blg-ah-a)" stroke-opacity=".4" stroke-width="1.2"/>
+        <g class="bl-orbit"><circle cx="24" cy="24" r="20.5" fill="none" stroke="url(#blg-ah-a)" stroke-opacity=".65" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.5 7"/></g>
+        <g fill="none" stroke="#eaf2ff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17.5V14a2.5 2.5 0 0 1 2.5-2.5H17"/><path d="M31 11.5h3.5A2.5 2.5 0 0 1 37 14v3.5"/><path d="M11 30.5V34a2.5 2.5 0 0 0 2.5 2.5H17"/></g>
+        <g fill="url(#blg-ah-a)"><rect class="bl-pixel" x="31.5" y="31.5" width="5" height="5" rx="1.3"/><rect class="bl-pixel bl-pixel-2" x="31.5" y="24" width="2" height="2" rx=".6"/><rect class="bl-pixel bl-pixel-3" x="24" y="31.5" width="2" height="2" rx=".6"/></g>
+        <circle class="bl-core" cx="20.5" cy="24" r="3.4" fill="url(#blg-ah-a)"/>
+        <g fill="none" stroke="url(#blg-ah-a)" stroke-width="2" stroke-linecap="round"><path class="bl-wave bl-wave-1" d="M24.6 18.2a8.2 8.2 0 0 1 0 11.6"/><path class="bl-wave bl-wave-2" d="M27.8 15a12.7 12.7 0 0 1 0 18"/><path class="bl-wave bl-wave-3" d="M31 11.8a17.2 17.2 0 0 1 0 24.4"/></g>
+      </svg>
+      <span class="brand-name">BioConnect<small>NFC+QrCode</small></span>
+    </div>
+    <div class="actions">
+      <a class="btn ghost" href="demo.html" target="_blank" rel="noopener">Ver demonstração</a>
+      <label class="btn ghost">Importar JSON<input type="file" id="import" accept="application/json,.json" hidden></label>
+      <button class="btn ghost" type="button" id="copy">Copiar JSON</button>
+      <button class="btn ghost" type="button" id="save-js">Baixar data.js</button>
+      <button class="btn" type="button" id="save-json">Baixar data.json</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="hint">
+      Este painel edita o conteúdo do site. Depois de alterar, clique em <strong>Baixar data.json</strong> e <strong>Baixar data.js</strong> e substitua os arquivos na pasta do projeto para publicar as mudanças.
+    </p>
+
+    <section class="card">
+      <h2>Configurações gerais</h2>
+      <div class="grid two">
+        <label>WhatsApp (somente números, com DDI)
+          <input id="whatsapp" inputmode="numeric" placeholder="5521987172463">
+        </label>
+        <label>Texto de introdução
+          <textarea id="intro" placeholder="Toque na logo ou na foto da placa para abrir o BioSite."></textarea>
+        </label>
+      </div>
+      <div class="grid" style="margin-top:12px">
+        <label>Destaque de cobrança (ex.: Sem mensalidade · pagamento único)
+          <input id="feenote" placeholder="Sem mensalidade · pagamento único">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Valores</h2>
+        <button class="btn ghost" type="button" id="add-plan">+ Adicionar valor</button>
+      </div>
+      <div id="plans"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Negócios</h2>
+        <button class="btn ghost" type="button" id="add-biz">+ Adicionar negócio</button>
+      </div>
+      <div id="businesses"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/data.js"></script>
+  <script>
+    (function () {
+      var DEFAULT = window.BIOSITE_DATA || { whatsapp: "", intro: "", plans: [], businesses: [] };
+      var state = clone(DEFAULT);
+      var toastTimer;
+
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+      function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      function renderGlobal() {
+        document.getElementById("whatsapp").value = state.whatsapp || "";
+        document.getElementById("intro").value = state.intro || "";
+        document.getElementById("feenote").value = state.feeNote || "";
+      }
+
+      function renderPlans() {
+        var box = document.getElementById("plans");
+        if (!state.plans.length) {
+          box.innerHTML = '<p class="empty">Nenhum valor cadastrado.</p>';
+          return;
+        }
+        box.innerHTML = state.plans.map(function (plan, i) {
+          return '<div class="row" data-i="' + i + '">' +
+            '<div class="row-head">' +
+              "<strong>Valor " + (i + 1) + "</strong>" +
+              '<div class="row-actions">' +
+                '<label class="check"><input type="checkbox" data-field="featured"' + (plan.featured ? " checked" : "") + "> Destaque</label>" +
+                '<button class="btn danger" type="button" data-del-plan="' + i + '">Remover</button>' +
+              "</div>" +
+            "</div>" +
+            '<div class="grid three">' +
+              "<label>Nome da opção<input data-field=\"label\" value=\"" + esc(plan.label) + "\"></label>" +
+              "<label>Preço<input data-field=\"price\" value=\"" + esc(plan.price) + "\"></label>" +
+              "<label>Descrição<input data-field=\"note\" value=\"" + esc(plan.note) + "\"></label>" +
+            "</div>" +
+          "</div>";
+        }).join("");
+      }
+
+      function renderBusinesses() {
+        var box = document.getElementById("businesses");
+        if (!state.businesses.length) {
+          box.innerHTML = '<p class="empty">Nenhum negócio cadastrado.</p>';
+          return;
+        }
+        box.innerHTML = state.businesses.map(function (biz, i) {
+          var logo = biz.logo ? esc(biz.logo) : "";
+          return '<div class="row biz" data-i="' + i + '">' +
+            '<div class="biz-head">' +
+              '<img data-preview="logo" src="' + logo + '" alt="Prévia da logo">' +
+              '<input data-field="name" value="' + esc(biz.name) + '" placeholder="Nome do negócio">' +
+              '<button class="btn danger" type="button" data-del-biz="' + i + '">Remover</button>' +
+            "</div>" +
+            '<div class="grid two">' +
+              "<label>Categoria<input data-field=\"category\" value=\"" + esc(biz.category) + "\"></label>" +
+              "<label>Link do BioSite<input data-field=\"site\" value=\"" + esc(biz.site) + "\"></label>" +
+              "<label>Logo (URL ou caminho)<input data-field=\"logo\" value=\"" + logo + "\"></label>" +
+              "<label>Foto da placa (URL ou caminho)<input data-field=\"photo\" value=\"" + esc(biz.photo) + "\"></label>" +
+              "<label>Vídeo opcional (URL ou caminho)<input data-field=\"video\" value=\"" + esc(biz.video) + "\"></label>" +
+            "</div>" +
+            '<div class="previews">' +
+              "<figure><img data-preview=\"photo\" src=\"" + esc(biz.photo) + "\" alt=\"Prévia da placa\"><figcaption>Foto da placa</figcaption></figure>" +
+              '<label class="upload">Enviar logo<input type="file" data-upload="logo" accept="image/*" hidden></label>' +
+              '<label class="upload">Enviar foto<input type="file" data-upload="photo" accept="image/*" hidden></label>' +
+            "</div>" +
+          "</div>";
+        }).join("");
+      }
+
+      function renderAll() { renderGlobal(); renderPlans(); renderBusinesses(); }
+
+      function fieldValue(el) {
+        return el.type === "checkbox" ? el.checked : el.value;
+      }
+
+      function handleField(el, scope, index) {
+        var field = el.getAttribute("data-field");
+        if (!field) return;
+        var target = scope === "plan" ? state.plans[index] : state.businesses[index];
+        if (!target) return;
+        target[field] = fieldValue(el);
+        if (scope === "biz" && (field === "logo" || field === "photo")) {
+          var row = el.closest(".biz");
+          var preview = row.querySelector('[data-preview="' + field + '"]');
+          if (preview) preview.src = el.value;
+        }
+        if (scope === "biz" && field === "name") {
+          var strong = el.closest(".biz").querySelector('[data-preview="logo"]');
+          if (strong) strong.alt = "Logo de " + el.value;
+        }
+      }
+
+      function readImage(file, cb) {
+        if (file.size > 1.5 * 1024 * 1024) {
+          var ok = confirm("Esta imagem tem " + (file.size / 1024 / 1024).toFixed(1) + " MB. Arquivos grandes deixam o data.json pesado. Continuar mesmo assim?");
+          if (!ok) return;
+        }
+        var reader = new FileReader();
+        reader.onload = function () { cb(reader.result); };
+        reader.readAsDataURL(file);
+      }
+
+      document.getElementById("whatsapp").addEventListener("input", function (e) { state.whatsapp = e.target.value.trim(); });
+      document.getElementById("intro").addEventListener("input", function (e) { state.intro = e.target.value; });
+      document.getElementById("feenote").addEventListener("input", function (e) { state.feeNote = e.target.value; });
+
+      document.getElementById("plans").addEventListener("input", function (e) {
+        var row = e.target.closest("[data-i]");
+        if (row) handleField(e.target, "plan", Number(row.getAttribute("data-i")));
+      });
+      document.getElementById("businesses").addEventListener("input", function (e) {
+        var row = e.target.closest("[data-i]");
+        if (row) handleField(e.target, "biz", Number(row.getAttribute("data-i")));
+      });
+
+      document.getElementById("plans").addEventListener("click", function (e) {
+        var del = e.target.getAttribute("data-del-plan");
+        if (del !== null) { state.plans.splice(Number(del), 1); renderPlans(); }
+      });
+      document.getElementById("businesses").addEventListener("click", function (e) {
+        var del = e.target.getAttribute("data-del-biz");
+        if (del !== null) { state.businesses.splice(Number(del), 1); renderBusinesses(); }
+      });
+
+      document.getElementById("businesses").addEventListener("change", function (e) {
+        var field = e.target.getAttribute("data-upload");
+        if (!field) return;
+        var row = e.target.closest("[data-i]");
+        var index = Number(row.getAttribute("data-i"));
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readImage(file, function (dataUrl) {
+          state.businesses[index][field] = dataUrl;
+          var input = row.querySelector('[data-field="' + field + '"]');
+          var preview = row.querySelector('[data-preview="' + field + '"]');
+          if (input) input.value = dataUrl;
+          if (preview) preview.src = dataUrl;
+          toast("Imagem carregada. Baixe o data.json para salvar.");
+        });
+      });
+
+      document.getElementById("add-plan").addEventListener("click", function () {
+        state.plans.push({ label: "Nova opção", price: "R$ 0,00", note: "", featured: false });
+        renderPlans();
+      });
+      document.getElementById("add-biz").addEventListener("click", function () {
+        state.businesses.push({ id: "novo-" + Date.now(), name: "Novo negócio", category: "", logo: "", photo: "", video: "", site: "" });
+        renderBusinesses();
+      });
+
+      function download(filename, content, type) {
+        var blob = new Blob([content], { type: type });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }
+
+      document.getElementById("save-json").addEventListener("click", function () {
+        download("data.json", JSON.stringify(state, null, 2), "application/json");
+        toast("data.json baixado. Substitua o arquivo do projeto.");
+      });
+      document.getElementById("save-js").addEventListener("click", function () {
+        download("data.js", "window.BIOSITE_DATA = " + JSON.stringify(state, null, 2) + ";\n", "text/javascript");
+        toast("data.js baixado. Substitua o arquivo em assets.");
+      });
+      document.getElementById("copy").addEventListener("click", function () {
+        var text = JSON.stringify(state, null, 2);
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(function () { toast("JSON copiado."); });
+        } else {
+          toast("Use Baixar data.json.");
+        }
+      });
+      document.getElementById("import").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var parsed = JSON.parse(reader.result);
+            if (!parsed.businesses) parsed.businesses = [];
+            if (!parsed.plans) parsed.plans = [];
+            state = parsed;
+            renderAll();
+            toast("JSON importado.");
+          } catch (err) {
+            toast("Arquivo JSON inválido.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      renderAll();
+
+      fetch("data.json", { cache: "no-store" })
+        .then(function (res) { if (!res.ok) throw new Error("no json"); return res.json(); })
+        .then(function (json) {
+          if (!json || !json.businesses) return;
+          state = clone(json);
+          if (!state.plans) state.plans = [];
+          renderAll();
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
